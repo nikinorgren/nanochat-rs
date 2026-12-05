@@ -11,12 +11,13 @@ Built from scratch using only the Rust standard library (`std` only, no external
 Rather than relying on high-level tensor abstractions (such as PyTorch, Candle or Burn), all model weights, activations and key-value caches are stored as contiguous, flat 1D vectors (`Vec<f32>`) and indexed via explicit stride arithmetic.
 
 The forward pass implements the exact architectural specifications of `nanochat`:
-* **Parameterless RMSNorm:** Functional root-mean-square normalization without learnable affine parameters, applied post-embedding, pre-attention, pre-MLP, and pre-unembedding.
+
+* **Parameterless RMSNorm:** Functional root-mean-square normalisation without learnable affine parameters, applied post-embedding, pre-attention, pre-MLP, and pre-unembedding.
 * **Split-Half RoPE:** Rotary Position Embeddings computed in-place by pairing feature index $i$ with $i + d_{\text{head}} / 2$.
-* **QK-Norm:** Per-head RMS normalization applied to queries and keys immediately following rotary embeddings.
-* **Grouped-Query Attention (GQA):** Zero-copy head sharing mapping query head $h$ to shared key/value head $h_{\text{kv}} = \lfloor h / (n_{\text{heads}} / n_{\text{kv}}) \rfloor$. 
-* **Pre-Allocated KV Cache:** Contiguous tensor buffers of shape $[L, T_{\max}, n_{\text{kv}}, d_{\text{head}}]$ written in-place at each decoding step without dynamic heap reallocation.
-* **ReLU² MLP & Logit Softcapping:** Feed-forward network utilising squared ReLU activations and final vocabulary logits scaled via $15 \cdot \tanh(x / 15)$.
+* **QK-Norm:** Per-head RMS normalisation applied to queries and keys immediately following rotary embeddings.
+* **Grouped-Query Attention (GQA):** Zero-copy head sharing mapping query head $h$ to shared key/value head $h_{\text{kv}} = \lfloor h / (n_{\text{heads}} / n_{\text{kv}}) \rfloor$.
+* **Pre-Allocated KV Cache:** Contiguous tensor buffers of shape $L \times T_{\max} \times n_{\text{kv}} \times d_{\text{head}}$ written in-place at each decoding step without dynamic heap reallocation.
+* **$\mathbf{ReLU}^2$ MLP & Logit Softcapping:** Feed-forward network utilising squared ReLU activations ($\max(0, x)^2$) and final vocabulary logits scaled via $15 \cdot \tanh(x / 15)$.
 
 ---
 
@@ -85,7 +86,7 @@ After generating `model.bin` and `vocab.txt`, run the compiled binary directly:
 cargo run --release
 ```
 
-#### Library API (`nanochat_rs`)
+### Library API (`nanochat_rs`)
 Because the simple core inference components are exposed via `src/lib.rs`, the engine can also be embedded directly into other Rust applications:
 
 ```rust
@@ -164,7 +165,7 @@ Any `nanochat` checkpoint exported in this tensor order can be executed directly
 
 ## Limitations
 
-To prioritise clarity, zero external dependencies and direct visibility into tensor memory layouts; this implementation makes several deliberate simplifications:
+To prioritise clarity, zero external dependencies and direct visibility into tensor memory layouts, this implementation makes several deliberate simplifications:
 
 * **Single-Threaded CPU Execution:** Matrix-vector multiplications (`matmul`) run sequentially on a single CPU thread using naive nested loops without SIMD intrinsics, multithreading (`rayon`) or GPU kernel acceleration.
 * **No Embedded BPE Tokenizer:** Inference relies on a pre-tokenized, line-delimited `vocab.txt` lookup rather than a native Byte Pair Encoding (BPE) tokenizer (such as `tiktoken` or `rustbpe`) to encode arbitrary raw strings at runtime.
@@ -190,7 +191,7 @@ This implementation is based on the model architecture defined in Andrej Karpath
 ```bibtex
 @misc{nanochat,
   author = {Andrej Karpathy},
-  title = {nanochat: The best ChatGPT that \$100 can buy},
+  title = {nanochat: The best ChatGPT that $100 can buy},
   year = {2025},
   publisher = {GitHub},
   url = {https://github.com/karpathy/nanochat}
