@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+
+# rust build artifacts
+/target/
+
+# generated model artifacts (recreated via scripts/export_test.py)
+model.bin
+vocab.txt
